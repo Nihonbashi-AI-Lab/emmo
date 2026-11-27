@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="ja"><head><meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src emmo-image:">
+<title>eMmo</title><link rel="stylesheet" href="memo.css"></head>
+<body><aside id="error" role="alert" hidden></aside>
+<div id="findbar" role="search" hidden>
+<input id="query" type="text" placeholder="本文を検索" aria-label="本文を検索" autocomplete="off">
+<span id="matches" role="status"></span>
+<button id="previous" title="前の一致（Shift+Enter）" aria-label="前の一致">↑</button>
+<button id="next" title="次の一致（Enter）" aria-label="次の一致">↓</button>
+<button id="find-replace" title="変更箇所を選んで置換（Ctrl+H）">置換…</button>
+<button id="close-find" title="閉じる（Esc）" aria-label="検索を閉じる">×</button>
+</div>
+<main><div id="paper" aria-label="原稿"></div></main>
+<div id="proposal-grip" role="separator" tabindex="0" aria-orientation="horizontal" aria-controls="proposal"
+ aria-label="原稿の修正パネルの高さ" aria-valuenow="40" title="上下にドラッグしてパネルの高さを変更"></div>
+<section id="proposal" aria-labelledby="panel-title" hidden>
+<div class="panel-head"><div><strong id="panel-title">原稿の修正を依頼</strong><span id="review-scope"></span></div><button id="dismiss">閉じる</button></div>
+<label id="scope-row">送信範囲 <select id="scope"><option value="selection">選択範囲</option><option value="paragraph">現在の段落</option><option value="all">原稿全文</option></select></label>
+<div id="change-bar" hidden>
+<div class="change-navigation"><button id="prev-change" aria-label="前の変更" title="前の変更">‹</button><span id="change-pos" aria-live="polite"></span><button id="next-change" aria-label="次の変更" title="次の変更">›</button></div>
+<label><input type="checkbox" id="include-change">この変更を採用</label><button id="mark-all">すべて選択</button>
+</div>
+<div class="comparison">
+<div><b id="scope-label">送信する原文</b><pre id="excerpt" tabindex="0" aria-labelledby="scope-label"></pre></div>
+<div id="answer-box" hidden><b id="answer-title">修正案</b><pre id="answer" tabindex="0" aria-labelledby="answer-title"></pre></div>
+</div>
+<div id="instruction-row"><label for="instruction">修正の指示</label><textarea id="instruction" rows="2" maxlength="8000" placeholder="例：意味を保って、この段落を短くして"></textarea></div>
+<p id="send-note">表示中の原文と指示を、Claude Code で設定した AI サービスへ送信します。ご契約に応じた料金がかかるか、利用枠を消費します。<span id="long-scope-note" hidden>長い原稿です。一部だけ直す場合は、本文でその箇所を選択できます。</span></p>
+<div class="panel-actions"><span id="revision-status" role="status"></span><button id="send" aria-describedby="send-note">送信</button><button id="reject" hidden>すべて破棄</button><button id="accept" hidden>原稿に反映</button></div>
+</section>
+<dialog id="font-dialog" aria-labelledby="font-title"><form method="dialog" id="font-form">
+<strong id="font-title">原稿フォント</strong>
+<label>書体 <input id="font-family" list="font-list" maxlength="100" placeholder="標準" autocomplete="off"></label>
+<datalist id="font-list"><option value="Meiryo">メイリオ</option><option value="Yu Gothic">游ゴシック</option><option value="Yu Gothic UI"></option><option value="Yu Mincho">游明朝</option></datalist>
+<label>本文サイズ（px） <input id="font-size" type="number" required min="10" max="40"></label>
+<div id="font-sample"><b>原稿の見出し</b><br>日本語の本文と English 123</div>
+<div><button id="font-reset" type="button">標準に戻す</button><button id="font-cancel" type="button">キャンセル</button><button>適用</button></div>
+</form></dialog>
+<dialog id="chapter-dialog" aria-labelledby="chapter-title">
+<div class="chapter-head"><h2 id="chapter-title">見出し一覧</h2><button id="close-chapters" type="button">閉じる</button></div>
+<input id="chapter-query" role="combobox" aria-label="見出しを絞り込む" aria-autocomplete="list" title="上下キーで選び、Enterで移動"
+ aria-expanded="true" aria-controls="chapter-list" placeholder="見出しを絞り込む" autocomplete="off" spellcheck="false" autofocus>
+<div id="chapter-list" role="listbox" aria-label="原稿の見出し"></div>
+<p id="chapter-empty" role="status" hidden></p>
+</dialog>
+<dialog id="replace-dialog" class="manuscript-dialog" aria-labelledby="replace-title">
+<div class="dialog-head"><h2 id="replace-title">選んで置換</h2><button id="replace-close" aria-label="置換を閉じる">閉じる</button></div>
+<div class="replace-fields"><label>検索する文字<input id="replace-query" type="text" autocomplete="off" autofocus></label>
+<label>置換後の文字<input id="replace-with" type="text" autocomplete="off" placeholder="空欄で削除"></label></div>
+<label class="replace-scope">対象 <select id="replace-scope"><option value="all">原稿全文</option><option value="chapter">この章</option></select></label>
+<div class="replace-tools"><span id="replace-status" role="status"></span><button id="replace-all">すべて選択</button></div>
+<div id="replace-list" aria-label="置換する箇所"></div>
+<div class="dialog-actions"><span id="replace-note" role="status"></span><button id="replace-apply" class="primary-action">置換</button></div>
+</dialog>
+<dialog id="link-dialog" class="manuscript-dialog" aria-labelledby="link-title">
+<div class="dialog-head"><h2 id="link-title">リンク先を確認・編集</h2><button id="link-close">閉じる</button></div>
+<label>原稿のリンク<select id="link-list"></select></label>
+<label>リンク先<input id="link-address" type="text" autocomplete="off" spellcheck="false"></label>
+<span id="link-note" role="status"></span>
+<div class="dialog-actions"><button id="link-visit">ブラウザーで開く</button><button id="link-apply" class="primary-action">変更を反映</button></div>
+</dialog>
+<footer><button id="source" title="Markdown記法の表示を切り替え（Ctrl+/）" aria-label="Markdown記法を表示" aria-pressed="false">記法</button>
+<button id="plain" title="プレーンテキストの切り替え" aria-pressed="false">テキスト</button>
+<button id="ask" title="原稿の修正を依頼（Ctrl+Shift+K）" aria-controls="proposal" aria-keyshortcuts="Control+Shift+K">修正を依頼</button>
+<button id="open-outline" title="見出し一覧（Ctrl+Shift+O）" aria-keyshortcuts="Control+Shift+O" aria-haspopup="dialog" aria-controls="chapter-dialog">見出し</button>
+<button id="reading-lock" title="閲覧を固定" aria-pressed="false">閲覧を固定</button>
+<button id="edit-here" hidden>ここを編集</button>
+<button id="return-reading" title="読んでいた位置に戻る（Alt+←）" aria-keyshortcuts="Alt+ArrowLeft" hidden>読書位置に戻る</button>
+<span id="reading-position" aria-label="原稿の現在位置"></span><span id="status" role="status"></span></footer>
+<script src="vendor/markdown-it.js"></script><script src="feature-commands.js"></script><script src="find.js"></script><script src="editing.js"></script><script src="vendor/jsdiff.min.js"></script><script src="revision-diff.js"></script><script src="proposal.js"></script><script src="fonts.js"></script><script src="reading-location.js"></script><script src="chapter-picker.js"></script><script src="navigation.js"></script><script src="table-edit.js"></script><script src="replace.js"></script><script src="link-edit.js"></script><script src="editor.js"></script></body></html>

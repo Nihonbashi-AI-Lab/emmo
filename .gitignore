@@ -1,0 +1,7 @@
+/node_modules/
+/dist/
+*.lnk
+/.env
+/.env.*
+/eMmo*.zip
+__pycache__/
