@@ -4,6 +4,8 @@
 
 直したい箇所を選び、右クリックでClaudeに編集を依頼。原文と修正案を見比べて、必要な変更だけを取り込めます。
 
+[NALのeMmo製品ページ](https://nihonbashi.ai/emmo) ｜ [Windows版インストーラーをダウンロード（v0.1.0・x64）](https://github.com/Nihonbashi-AI-Lab/emmo/releases/download/v0.1.0/eMmo-Setup-0.1.0-x64.exe)
+
 ## Windows にインストール・更新する
 
 このリポジトリの「Releases」で最新版を開き、「Assets」にある `eMmo-Setup-0.1.0-x64.exe`（新版ではファイル名のバージョン番号が変わります）を選んでください。Windows x64 用の初回リリースはコード署名を付けていないため、Windows が発行元を確認できないという警告を表示する場合があります。配布ファイルの SHA-256 は同じリリースの `SHA256SUMS.txt` に掲載しています。
